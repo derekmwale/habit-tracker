@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Habit Tracker</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Dynamic content will be inserted here -->
+    </div>
+
+    <!-- Configure API URL before loading app -->
+    <script>
+        // Set API base URL - customize for your environment
+        // Default: http://localhost:3000/api
+        // Production: https://api.example.com/api
+        window.API_BASE_URL = window.API_BASE_URL || 'http://localhost:3000/api';
+    </script>
+
+    <!-- Auth Pages -->
+    <template id="login-page">
+        <div class="auth-container">
+            <div class="auth-card">
+                <h1>Habit Tracker</h1>
+                <p class="subtitle">Sign in to your account</p>
+                <form id="login-form">
+                    <div class="form-group">
+                        <label for="login-email">Email</label>
+                        <input type="email" id="login-email" placeholder="your@email.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">Password</label>
+                        <input type="password" id="login-password" placeholder="••••••••" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Sign In</button>
+                </form>
+                <p class="auth-link">Don't have an account? <a href="#" id="toggle-register">Sign up</a></p>
+                <div id="login-error" class="error-message" style="display: none;"></div>
+            </div>
+        </div>
+    </template>
+
+    <template id="register-page">
+        <div class="auth-container">
+            <div class="auth-card">
+                <h1>Habit Tracker</h1>
+                <p class="subtitle">Create your account</p>
+                <form id="register-form">
+                    <div class="form-group">
+                        <label for="register-username">Username</label>
+                        <input type="text" id="register-username" placeholder="your_username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="register-email">Email</label>
+                        <input type="email" id="register-email" placeholder="your@email.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="register-password">Password</label>
+                        <input type="password" id="register-password" placeholder="••••••••" minlength="6" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Sign Up</button>
+                </form>
+                <p class="auth-link">Already have an account? <a href="#" id="toggle-login">Sign in</a></p>
+                <div id="register-error" class="error-message" style="display: none;"></div>
+            </div>
+        </div>
+    </template>
+
+    <!-- Dashboard Page -->
+    <template id="dashboard-page">
+        <div class="dashboard">
+            <header class="header">
+                <div class="header-content">
+                    <h1>Habit Tracker</h1>
+                    <div class="header-actions">
+                        <span id="user-greeting"></span>
+                        <button id="logout-btn" class="btn btn-secondary">Sign Out</button>
+                    </div>
+                </div>
+            </header>
+
+            <main class="main-content">
+                <!-- Statistics -->
+                <section class="stats-section">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <h3>Active Habits</h3>
+                            <p class="stat-value" id="stat-active">0</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Completed Today</h3>
+                            <p class="stat-value" id="stat-completed">0</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Completion Rate</h3>
+                            <p class="stat-value" id="stat-rate">0%</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Habits Section -->
+                <section class="habits-section">
+                    <div class="section-header">
+                        <h2>My Habits</h2>
+                        <button id="add-habit-btn" class="btn btn-primary">+ New Habit</button>
+                    </div>
+                    <div id="habits-list" class="habits-list">
+                        <!-- Habits will be loaded here -->
+                    </div>
+                </section>
+            </main>
+        </div>
+    </template>
+
+    <!-- Habit Card Template -->
+    <template id="habit-card">
+        <div class="habit-card">
+            <div class="habit-header">
+                <h3 class="habit-name"></h3>
+                <div class="habit-actions">
+                    <button class="btn-icon edit-habit-btn" title="Edit">✏️</button>
+                    <button class="btn-icon delete-habit-btn" title="Delete">🗑️</button>
+                </div>
+            </div>
+            <div class="habit-info">
+                <p class="habit-description"></p>
+                <div class="habit-meta">
+                    <span class="frequency-badge"></span>
+                    <span class="streak-badge"></span>
+                </div>
+            </div>
+            <div class="habit-actions-log">
+                <button class="btn btn-sm btn-success log-completed-btn">✓ Completed</button>
+                <button class="btn btn-sm btn-warning log-skipped-btn">⊘ Skipped</button>
+                <button class="btn btn-sm btn-secondary view-logs-btn">View Logs</button>
+            </div>
+        </div>
+    </template>
+
+    <!-- Add/Edit Habit Modal -->
+    <template id="habit-modal-template">
+        <div class="modal" id="habit-modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 id="modal-title">New Habit</h2>
+                    <button type="button" class="modal-close">✕</button>
+                </div>
+                <form id="habit-form">
+                    <div class="form-group">
+                        <label for="habit-name">Habit Name</label>
+                        <input type="text" id="habit-name" placeholder="e.g., Morning Jog" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="habit-description">Description</label>
+                        <textarea id="habit-description" placeholder="Optional: why this habit matters..."></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="habit-frequency">Frequency</label>
+                            <select id="habit-frequency" required>
+                                <option value="daily">Daily</option>
+                                <option value="weekly">Weekly</option>
+                                <option value="monthly">Monthly</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="habit-category">Category</label>
+                            <input type="text" id="habit-category" placeholder="e.g., Health">
+                        </div>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-secondary modal-cancel">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Habit</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </template>
+
+    <!-- Logs Modal -->
+    <template id="logs-modal-template">
+        <div class="modal" id="logs-modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Habit Logs</h2>
+                    <button type="button" class="modal-close">✕</button>
+                </div>
+                <div id="logs-list" class="logs-list">
+                    <!-- Logs will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- Toast Notification -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Scripts -->
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>
