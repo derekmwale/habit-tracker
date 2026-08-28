@@ -2,6 +2,8 @@
 import api from './api.js';
 import { UIManager, DOMUtils } from './ui.js';
 import { getUsername } from './auth.js';
+import { logout } from './auth.js';
+
 
 const ui = new UIManager();
 
@@ -297,7 +299,7 @@ function setupDashboardEvents(userId) {
     const logoutBtn = document.getElementById('logout-btn');
     if (logoutBtn) {
         logoutBtn.addEventListener('click', () => {
-            const { logout } = require('./auth.js');
+            
             logout();
             window.location.href = '/';
         });
